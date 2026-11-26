@@ -1,0 +1,49 @@
+---
+- name: Install node and npm
+  hosts: webserver
+  vars_files:
+    - my-vars.yaml
+  tasks:
+  - name: update apt repo and cache
+    apt: update_cache=yes force_apt_get=yes cache_valid_time=3600
+  - name: install nodejs & npm
+    apt:
+      pkg:
+        - nodejs
+        - npm
+
+- name: Create new linux user for node application
+  hosts: webserver
+  vars_files:
+    - my-vars.yaml
+  tasks:
+    - name: Create user
+      user:
+        name: "{{user_name}}"
+        comment: good admin user
+        group: admin
+
+- name: deploy nodejs app
+  become: True
+  become_user: "{{user_name}}"
+  hosts: webserver
+  vars_files:
+    - my-vars.yaml
+  tasks:
+    - name: Copy and unpack the nodejs tar file
+      unarchive:
+        src: "{{app_tar_file}}"
+        dest: "{{app_dest}}"
+    - name: Install dependencies
+      community.general.npm:
+        path: "{{app_dest}}/package/"
+    - name: Start the application
+      command: 
+        chdir: "{{app_dest}}/package/app"
+        cmd: node server
+      async: 1000
+      poll: 0
+    - name: Confirming application status
+      shell: ps aux | grep node
+      register: app_status
+    - debug: msg={{app_status.stdout_lines}}

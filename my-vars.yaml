@@ -1,0 +1,5 @@
+app_name: nodejs-app
+app_version: 1.0.0
+app_tar_file: "/home/anantluthra/ans-projs/nodejs-app/{{ app_name }}-{{ app_version }}.tgz"
+app_dest: /home/anant
+user_name: anant
